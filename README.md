@@ -95,11 +95,11 @@ Callbacks and `picker.getColor()` return:
 
 ## Methods
 
-- `getColor()` — returns the current `KoloroColor` object.
-- `setColor(str, { silent?: boolean })` — parses and applies any supported Hex or RGB/RGBA string.
-- `setFormat(format)` — switches output format (`'hex'`, `'rgba'`, `'auto'`, `'hex8'`, `'hex6'`).
-- `open()`, `close()`, `toggle()` — control popover visibility.
-- `destroy()` — removes listeners and DOM elements.
+- `getColor()` - returns the current `KoloroColor` object.
+- `setColor(str, { silent?: boolean })` - parses and applies any supported Hex or RGB/RGBA string.
+- `setFormat(format)` - switches output format (`'hex'`, `'rgba'`, `'auto'`, `'hex8'`, `'hex6'`).
+- `open()`, `close()`, `toggle()` - control popover visibility.
+- `destroy()` - removes listeners and DOM elements.
 
 ## Theming
 

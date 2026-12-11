@@ -4,7 +4,7 @@ A lightweight, zero-dependency HTML color picker library with `rgba()` and Hex (
 
 ## Quick Start
 
-Include via CDN (jsDelivr) or download `koloro.min.js` directly—no CSS file or build step required:
+Include via CDN (jsDelivr) or download `koloro.min.js` directly - no CSS file or build step required:
 
 ```html
 <input type="text" data-koloro value="rgba(59, 130, 246, 0.75)" />

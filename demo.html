@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koloro — Color Picker Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 40px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 28px;
+    }
+    .subtitle {
+      margin: 0;
+      color: #475569;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    input[type="text"] {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: #0f172a;
+    }
+    .swatch-trigger {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      cursor: pointer;
+    }
+    .preview-stage {
+      height: 90px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+        linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .preview-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Koloro Color Picker</h1>
+      <p class="subtitle">Zero-dependency 3rd-party include library for <code>rgba()</code> and Hex colors with opacity.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Declarative Inputs (<code>data-koloro</code>)</h2>
+        <p>Click an input to open the popover, or type a hex/rgba value directly.</p>
+        <label>
+          Hex with Alpha (default)
+          <input type="text" data-koloro value="#3b82f6bf" />
+        </label>
+        <label>
+          RGBA Format (<code>data-koloro-format="rgba"</code>)
+          <input type="text" data-koloro data-koloro-format="rgba" value="rgba(16, 185, 129, 0.75)" />
+        </label>
+        <label>
+          Dark Theme, Opaque Only
+          <input type="text" data-koloro data-koloro-theme="dark" data-koloro-alpha="false" value="#ec4899" />
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>2. Button Trigger + Live Preview</h2>
+        <p>Programmatic popover bound to a swatch button.</p>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button id="btn-picker" class="swatch-trigger" aria-label="Pick accent color"></button>
+          <span id="btn-readout" style="font-family: monospace; font-size: 13px;"></span>
+        </div>
+        <div class="preview-stage">
+          <div id="preview-overlay" class="preview-overlay">Transparency Preview</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. Inline Mode</h2>
+        <p>Embedded directly inside a container element.</p>
+        <div id="inline-picker"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="koloro.js"></script>
+  <script>
+    const readout = document.getElementById('btn-readout');
+    const overlay = document.getElementById('preview-overlay');
+
+    function updatePreview(color) {
+      readout.textContent = color.value;
+      overlay.style.backgroundColor = color.rgba;
+      overlay.style.color = (color.r * 0.299 + color.g * 0.587 + color.b * 0.114 > 150 || color.a < 0.45)
+        ? '#0f172a'
+        : '#ffffff';
+    }
+
+    const btnPicker = new Koloro('#btn-picker', {
+      color: 'rgba(99, 102, 241, 0.7)',
+      format: 'rgba',
+      onInput: updatePreview,
+      onChange: updatePreview
+    });
+    updatePreview(btnPicker.getColor());
+
+    new Koloro('#inline-picker', {
+      inline: true,
+      color: '#f59e0b',
+      format: 'auto'
+    });
+  </script>
+</body>
+</html>

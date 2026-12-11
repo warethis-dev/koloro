@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koloro — Lightweight HTML Color Picker</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: rgba(59, 130, 246, 0.85);
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+      display: grid;
+      gap: 48px;
+    }
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr auto;
+      gap: 32px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; }
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .hero p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .install-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+    .copy-snippet {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .copy-snippet:hover { background: #334155; }
+    .hero-picker-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-picker-caption {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Section headings */
+    h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+      letter-spacing: -0.01em;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+    }
+    .feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .feature h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+    .feature p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Demos */
+    .demos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    input[type="text"] {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .trigger-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .swatch-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checker-stage {
+      position: relative;
+      height: 92px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
+      background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+        linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .checker-fill {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 10px;
+      border-radius: 8px;
+      color: #334155;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    pre {
+      margin: 0;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+    }
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <span class="badge" id="hero-badge">Zero-Dependency Include</span>
+        <h1>Koloro</h1>
+        <p>
+          A small, self-contained HTML color selector library supporting
+          <code>rgba()</code> and Hex (<code>#rrggbb</code> / <code>#rrggbbaa</code>)
+          with opacity controls and Shadow DOM style isolation.
+        </p>
+        <div class="install-box">
+          <span>&lt;script src="https://cdn.jsdelivr.net/gh/warethis-dev/koloro@1.0.0/koloro.min.js"&gt;&lt;/script&gt;</span>
+          <button type="button" class="copy-snippet" id="copy-script-btn">Copy</button>
+        </div>
+        <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <a href="koloro.min.js" download style="display: inline-block; padding: 8px 14px; border-radius: 8px; background: #0f172a; color: #fff; text-decoration: none; font-size: 13px; font-weight: 600;">Download koloro.min.js</a>
+          <a href="https://github.com/warethis-dev/koloro" target="_blank" rel="noopener" style="display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600;">GitHub Repo</a>
+        </div>
+      </div>
+
+      <div class="hero-picker-wrap">
+        <div id="hero-inline"></div>
+        <span class="hero-picker-caption">Try me — updates the badge live</span>
+      </div>
+    </section>
+
+    <!-- Highlights -->
+    <section>
+      <h2>Why Koloro?</h2>
+      <div class="features">
+        <div class="feature">
+          <h3>Single-File Include</h3>
+          <p>Drop in <code>koloro.js</code> with no separate CSS file, build step, or external dependencies.</p>
+        </div>
+        <div class="feature">
+          <h3>Shadow DOM Isolated</h3>
+          <p>Host page stylesheets won't break the picker layout, and picker styles won't leak out.</p>
+        </div>
+        <div class="feature">
+          <h3>RGBA &amp; 8-Digit Hex</h3>
+          <p>Switch seamlessly between <code>#rrggbb</code>, <code>#rrggbbaa</code>, and <code>rgba()</code> with an opacity slider.</p>
+        </div>
+        <div class="feature">
+          <h3>Accessible &amp; Touch-Ready</h3>
+          <p>Supports mouse, touch/pen pointer dragging, and keyboard arrow navigation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Demos -->
+    <section>
+      <h2>Interactive Capabilities</h2>
+      <div class="demos">
+        <div class="card">
+          <h3>1. Declarative Inputs</h3>
+          <p>Add <code>data-koloro</code> to any <code>&lt;input&gt;</code> for automatic popover binding.</p>
+          <label>
+            Hex + Alpha (default)
+            <input type="text" data-koloro value="#3b82f6bf" />
+          </label>
+          <label>
+            RGBA Output
+            <input type="text" data-koloro data-koloro-format="rgba" value="rgba(16, 185, 129, 0.75)" />
+          </label>
+          <label>
+            Dark Theme (Opaque Only)
+            <input type="text" data-koloro data-koloro-theme="dark" data-koloro-alpha="false" value="#ec4899" />
+          </label>
+        </div>
+
+        <div class="card">
+          <h3>2. Button Trigger &amp; Live Output</h3>
+          <p>Bind to a swatch button and inspect the live <code>KoloroColor</code> payload.</p>
+          <div class="trigger-row">
+            <button id="demo-btn" class="swatch-btn" type="button" aria-label="Choose color"></button>
+            <span style="font-size: 13px; color: var(--muted);">Click swatch to pick</span>
+          </div>
+          <div class="checker-stage">
+            <div class="checker-fill" id="demo-preview">Transparency Preview</div>
+          </div>
+          <div class="readout" id="demo-readout"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Usage Snippet -->
+    <section>
+      <h2>Quick Integration</h2>
+      <pre><code>&lt;!-- 1. Declarative form input --&gt;
+&lt;input type="text" name="accent" data-koloro data-koloro-format="rgba" value="rgba(59, 130, 246, 0.8)" /&gt;
+&lt;script src="koloro.js"&gt;&lt;/script&gt;
+
+&lt;!-- 2. Programmatic API --&gt;
+&lt;script&gt;
+  const picker = new Koloro('#demo-btn', {
+    color: 'rgba(99, 102, 241, 0.7)',
+    format: 'auto', // #rrggbb when opaque, rgba() when transparent
+    onChange(color) {
+      console.log(color.value, color.rgba, color.hex8);
+    }
+  });
+&lt;/script&gt;</code></pre>
+    </section>
+
+    <footer>
+      Koloro &mdash; Self-contained HTML color selector library.
+    </footer>
+  </main>
+
+  <script src="koloro.js"></script>
+  <script>
+    // Hero inline picker
+    const heroBadge = document.getElementById('hero-badge');
+    new Koloro('#hero-inline', {
+      inline: true,
+      color: 'rgba(59, 130, 246, 0.9)',
+      format: 'auto',
+      onInput(color) {
+        heroBadge.style.background = color.rgba;
+        const lum = color.r * 0.299 + color.g * 0.587 + color.b * 0.114;
+        heroBadge.style.color = (lum > 165 || color.a < 0.45) ? '#0f172a' : '#ffffff';
+      }
+    });
+
+    // Copy script tag
+    const copyBtn = document.getElementById('copy-script-btn');
+    copyBtn.addEventListener('click', () => {
+      const tag = '<script src="https://cdn.jsdelivr.net/gh/warethis-dev/koloro@1.0.0/koloro.min.js"><\/script>';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tag).catch(() => {});
+      }
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
+    });
+
+    // Button trigger demo
+    const demoPreview = document.getElementById('demo-preview');
+    const demoReadout = document.getElementById('demo-readout');
+
+    function syncDemo(color) {
+      demoPreview.style.background = color.rgba;
+      const lum = color.r * 0.299 + color.g * 0.587 + color.b * 0.114;
+      demoPreview.style.color = (lum > 155 || color.a < 0.45) ? '#0f172a' : '#ffffff';
+      demoReadout.textContent =
+        `value: ${color.value}\n` +
+        `rgba:  ${color.rgba}\n` +
+        `hex8:  ${color.hex8}`;
+    }
+
+    const demoPicker = new Koloro('#demo-btn', {
+      color: 'rgba(99, 102, 241, 0.72)',
+      format: 'rgba',
+      onInput: syncDemo,
+      onChange: syncDemo
+    });
+    syncDemo(demoPicker.getColor());
+  </script>
+</body>
+</html>
